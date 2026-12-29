@@ -1,0 +1,5 @@
+# The active local seat receives device access through 73-seat-late.rules.
+# HoloLens Sensors HID + camera USB, HP QHMD companion HID.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="045e", ATTRS{idProduct}=="0659", TAG+="uaccess", ENV{ID_xrhardware}="1"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="045e", ATTR{idProduct}=="0659", TAG+="uaccess", ENV{ID_xrhardware}="1"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="0580", TAG+="uaccess", ENV{ID_xrhardware}="1"

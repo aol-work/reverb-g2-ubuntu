@@ -1,0 +1,43 @@
+- name: Install Reverb G2 / Monado / OpenXR packages
+  ansible.builtin.apt:
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+    name:
+      - monado-service
+      - monado-cli
+      - libopenxr1-monado
+      - libopenxr-loader1
+      - libopenxr-dev
+      - libopenxr-utils
+      - vulkan-tools
+      - build-essential
+      - cmake
+      - ninja-build
+      - git
+      - procps
+      - usbutils
+      - openssh-client
+      - pkg-config
+      - python3
+      - util-linux
+      - ffmpeg
+      - pipewire-bin
+      - x11-xserver-utils
+      - libeigen3-dev
+      - libgl1-mesa-dev
+      - libvulkan-dev
+      - libusb-1.0-0-dev
+      - libudev-dev
+      - libv4l-dev
+      - glslang-tools
+      - libx11-dev
+      - libxrandr-dev
+      - libxxf86vm-dev
+      - libxi-dev
+      - libsdl2-dev
+      - libdbus-1-dev
+      - libjpeg-dev
+      - zlib1g-dev
+      - libopencv-dev
+    state: present

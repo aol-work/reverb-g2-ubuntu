@@ -1,0 +1,37 @@
+---
+# Optional one-time host provisioning. No project build or user configuration.
+- name: Install Ubuntu dependencies and active-seat device rules
+  hosts: reverb_g2
+  gather_facts: false
+  become: false
+  tasks:
+    - name: Install distribution packages
+      ansible.builtin.import_tasks: tasks/packages.yml
+      become: true
+      tags: [packages]
+
+    - name: Configure Reverb device access
+      become: true
+      tags: [devices]
+      block:
+        - name: Install device-specific rules before seat processing
+          ansible.builtin.copy:
+            src: "{{ playbook_dir }}/../udev/70-reverb-g2.rules"
+            dest: /etc/udev/rules.d/70-reverb-g2.rules
+            owner: root
+            group: root
+            mode: "0644"
+            backup: true
+          notify: Reload device rules
+
+        - name: Retire the previous Reverb rule with persistent ACLs
+          ansible.builtin.file:
+            path: /etc/udev/rules.d/90-reverb-g2.rules
+            state: absent
+          notify: Reload device rules
+
+  handlers:
+    - name: Reload device rules
+      become: true
+      ansible.builtin.command: udevadm control --reload
+      changed_when: true

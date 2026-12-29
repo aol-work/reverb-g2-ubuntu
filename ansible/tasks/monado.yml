@@ -1,0 +1,57 @@
+- name: Require an immutable Monado revision
+  ansible.builtin.assert:
+    that: reverb_monado_revision is match('^[0-9a-f]{40}$')
+
+- name: Fetch the integration revision without overwriting local edits
+  ansible.builtin.git:
+    repo: "{{ reverb_monado_url }}"
+    dest: "{{ reverb_monado_source }}"
+    version: "{{ reverb_monado_revision }}"
+    recursive: false
+    force: false
+  environment:
+    GIT_TERMINAL_PROMPT: "0"
+  register: monado_checkout
+
+- name: Verify the selected commit before running the build
+  ansible.builtin.assert:
+    that: monado_checkout.after == reverb_monado_revision
+  when: not ansible_check_mode
+
+- name: Configure local Monado with WMR and direct display support
+  ansible.builtin.command:
+    argv:
+      - cmake
+      - -S
+      - "{{ reverb_monado_source }}"
+      - -B
+      - "{{ reverb_monado_build }}"
+      - -G
+      - Ninja
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DXRT_OPENXR_INSTALL_ACTIVE_RUNTIME=OFF
+      - -DXRT_BUILD_DRIVER_WMR=ON
+      - -DXRT_HAVE_XLIB=ON
+      - -DXRT_HAVE_XRANDR=ON
+      - -DXRT_HAVE_LIBUSB=ON
+  changed_when: monado_checkout.changed
+
+- name: Build Monado service and OpenXR runtime
+  ansible.builtin.command:
+    argv:
+      - ninja
+      - -C
+      - "{{ reverb_monado_build }}"
+      - -j
+      - "6"
+      - src/xrt/targets/service/monado-service
+      - src/xrt/targets/openxr/libopenxr_monado.so
+  register: reverb_ninja
+  changed_when: "'no work to do' not in reverb_ninja.stdout"
+
+- name: Publish the launcher manifest only after a successful build
+  ansible.builtin.template:
+    src: active_runtime.json.j2
+    dest: "{{ reverb_monado_build }}/openxr_monado_local.json"
+    mode: "0644"
+  when: not ansible_check_mode

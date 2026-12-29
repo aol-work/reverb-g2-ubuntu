@@ -1,0 +1,30 @@
+---
+- name: Build and configure Reverb G2 in the desktop account
+  hosts: reverb_g2
+  become: false
+  pre_tasks:
+    - name: Require an ordinary Ubuntu desktop account
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.user_uid | int != 0
+          - ansible_facts.distribution == "Ubuntu"
+          - ansible_facts.distribution_version is version('24.04', '>=')
+        fail_msg: Run as your desktop user on Ubuntu 24.04 or newer without sudo.
+      tags: always
+
+    - name: Check the existing NVIDIA driver
+      ansible.builtin.command: nvidia-smi
+      changed_when: false
+
+  tasks:
+    - name: Build local Monado
+      ansible.builtin.import_tasks: tasks/monado.yml
+      tags: [monado]
+
+    - name: Detect displays
+      ansible.builtin.import_tasks: tasks/detect_displays.yml
+      tags: [detect, desktop]
+
+    - name: Desktop OpenXR integration
+      ansible.builtin.import_tasks: tasks/desktop.yml
+      tags: [desktop]

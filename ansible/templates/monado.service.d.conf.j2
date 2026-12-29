@@ -1,0 +1,20 @@
+[Service]
+NoNewPrivileges=yes
+ExecStart=
+ExecStart={{ reverb_monado_build }}/src/xrt/targets/service/monado-service
+UnsetEnvironment=XRT_COMPOSITOR_NULL
+Environment=HOME={{ reverb_g2_home }}
+Environment=XRT_NO_STDIN=1
+Environment=XRT_COMPOSITOR_FORCE_NVIDIA=1
+Environment="XRT_COMPOSITOR_FORCE_NVIDIA_DISPLAY={{ reverb_hmd_vk_name }}"
+Environment=XRT_COMPOSITOR_DESIRED_MODE={{ reverb_desired_mode }}
+Environment=XRT_COMPOSITOR_COMPUTE=1
+Environment=XRT_COMPOSITOR_LOG=debug
+Environment=XRT_COMPOSITOR_PRINT_MODES=1
+Environment=WMR_SKIP_FW_CONFIG=0
+Environment=WMR_SLAM=false
+Environment=WMR_HANDTRACKING=false
+Environment=WMR_LOG=debug
+Environment=XRT_LOG=info
+Environment=DISPLAY={{ reverb_display }}
+Environment=XDG_SESSION_TYPE=x11

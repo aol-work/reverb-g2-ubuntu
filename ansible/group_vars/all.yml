@@ -1,0 +1,11 @@
+reverb_g2_repo: "{{ playbook_dir | dirname }}"
+reverb_desired_mode: "0"
+reverb_hmd_vk_name: "HP Inc."
+reverb_display: ":0"
+reverb_use_display_device: ""
+reverb_g2_home: "{{ ansible_facts.user_dir }}"
+# Pinned source snapshot from reverb-g2/integration. Keep source and build separate from legacy trees.
+reverb_monado_url: git@github.com:aol-work/monado.git
+reverb_monado_revision: "048daf5d4c44624fb8bada8b0ff720c12e0ca10e"
+reverb_monado_source: "{{ reverb_g2_repo }}/build/monado-source"
+reverb_monado_build: "{{ reverb_g2_repo }}/build/monado-integration"

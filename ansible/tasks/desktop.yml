@@ -1,0 +1,29 @@
+- name: User OpenXR config directory
+  ansible.builtin.file:
+    path: "{{ reverb_g2_home }}/.config/openxr/1"
+    state: directory
+    mode: "0755"
+
+- name: Point user OpenXR loader at local Monado
+  ansible.builtin.template:
+    src: active_runtime.json.j2
+    dest: "{{ reverb_g2_home }}/.config/openxr/1/active_runtime.json"
+    mode: "0644"
+
+- name: User systemd drop-in directory
+  ansible.builtin.file:
+    path: "{{ reverb_g2_home }}/.config/systemd/user/monado.service.d"
+    state: directory
+    mode: "0755"
+
+- name: User monado.service drop-in (NVIDIA direct mode, detected HMD name)
+  ansible.builtin.template:
+    src: monado.service.d.conf.j2
+    dest: "{{ reverb_g2_home }}/.config/systemd/user/monado.service.d/reverb-g2.conf"
+    mode: "0644"
+
+- name: Reload user systemd
+  ansible.builtin.command: systemctl --user daemon-reload
+  become: false
+  changed_when: true
+  failed_when: false

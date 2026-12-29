@@ -1,0 +1,33 @@
+- name: Detect HMD vs desktop outputs (xrandr EDID + Xorg DFP)
+  ansible.builtin.command:
+    argv:
+      - python3
+      - "{{ reverb_g2_repo }}/scripts/detect_displays.py"
+  become: false
+  register: reverb_detect
+  changed_when: false
+  failed_when: false
+
+- name: Parse display detection
+  ansible.builtin.set_fact:
+    reverb_detect_json: "{{ reverb_detect.stdout | default('{}', true) | from_json }}"
+  when: reverb_detect.rc | default(1) == 0 and reverb_detect.stdout | default('') | length > 0
+
+- name: Apply detected assignments
+  ansible.builtin.set_fact:
+    reverb_display: "{{ reverb_detect_json.display or reverb_display }}"
+    reverb_use_display_device: "{{ reverb_detect_json.use_display_device or reverb_use_display_device }}"
+    reverb_hmd_vk_name: "{{ reverb_detect_json.hmd_vk_name or reverb_hmd_vk_name }}"
+    reverb_desktop_output: "{{ reverb_detect_json.desktop_output }}"
+    reverb_hmd_output: "{{ reverb_detect_json.hmd_output }}"
+  when: reverb_detect_json is defined
+
+- name: Show detected displays
+  ansible.builtin.debug:
+    msg: >-
+      display={{ reverb_display }}
+      desktop={{ reverb_desktop_output | default('?') }}
+      ({{ reverb_detect_json.desktop_name | default('') }} {{ reverb_use_display_device }})
+      hmd={{ reverb_hmd_output | default('not visible yet') }}
+      vk={{ reverb_hmd_vk_name }}
+  when: reverb_detect_json is defined
