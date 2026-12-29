@@ -26,7 +26,7 @@ separately. The installer leaves them unchanged.
 ## Runtime source and files
 
 [The pin](../ansible/group_vars/all.yml) selects
-`048daf5d4c44624fb8bada8b0ff720c12e0ca10e` from the Reverb integration
+`88f77e66234646036d3dbe8c557d279321bf67de` from the Reverb integration
 branch based on [upstream Monado](https://gitlab.freedesktop.org/monado/monado)
 revision `911f0a1c4`. The patches include NVIDIA direct display build support,
 bounded headset startup waits and orientation-only fallback. The build uses
